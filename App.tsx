@@ -1,37 +1,40 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+
+type NameProps = {
+  name: string;
+}
+
+const Print = (props: NameProps) => {
+  return (
+    <View style={styles.card}>
+        <Text>{props.name}</Text>
+        <Text>Zaawansowane programowanie systemów mobilnych</Text>
+    </View>
+  )
+}
 
 export default function App() {
+
+  const [visible, setVisible] = useState(true);
+
+  const Label = () => (
+    <Text style={styles.buttonLabel}>{visible ? "Hide" : "Show"}</Text>
+  );
+
+  
   return (
     <View style={styles.container}>
 
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Header</Text>
-      </View>
+      <Pressable onPress={() => setVisible(!visible)} style={styles.button}>
+        <Label />
+      </Pressable>
 
-        <View style={styles.mid}>
-          <View style={styles.tile}>
-            <Text style={styles.tileText}>1</Text>
-          </View>
+      {visible && (
+          <Print name="Alicja Nawój" />
+      )}
 
-          <View style={styles.tile}>
-            <Text style={styles.tileText}>2</Text>
-          </View>
-
-          <View style={styles.tile}>
-            <Text style={styles.tileText}>3</Text>
-          </View>
-
-          <View style={styles.tile}>
-            <Text style={styles.tileText}>4</Text>
-          </View>
-
-
-        </View>
-
-        <View style={styles.footer}>
-            <Text>Footer</Text>
-          </View>
       <StatusBar style="auto" />
     </View>
   );
@@ -41,38 +44,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-  },
-  tile: {
-      backgroundColor: '#e8f4f6',
-      color: "#01595d",
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 40,
-      borderRadius: 20,
-  },
-  tileText: {
-      fontSize: 30,
-  },
-  header: {
-    backgroundColor: "#1a3a5c",
-    padding: 16,
-    height: 70,
     justifyContent: 'center',
-  },
-  headerText: {
-    fontSize: 20,
-    color: "#fff"
-  },
-  mid: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
     alignItems: 'center',
   },
-  footer: {
-    justifyContent: 'center',
-    backgroundColor: "#eceff3",
-    padding: 16,
-    height: 50
+  button: {
+      backgroundColor: '#006e73',
+      borderRadius: 10,
+      color: 'white',
+      padding: 20,
+  },
+  buttonLabel: {
+      color: 'white',
+  },
+  card: {
+      backgroundColor: '#f1f8f1',
+      borderColor: '#a2c6a4',
+      borderStyle: 'solid',
+      borderWidth: 2,
+      borderRadius: 10,
+      padding: 10,
+      height: 100,
+      justifyContent: 'center',
+      alignItems: 'center',
   }
 });
