@@ -1,39 +1,58 @@
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { useState } from 'react';
-
-type NameProps = {
-  name: string;
-}
-
-const Print = (props: NameProps) => {
-  return (
-    <View style={styles.card}>
-        <Text>{props.name}</Text>
-        <Text>Zaawansowane programowanie systemów mobilnych</Text>
-    </View>
-  )
-}
 
 export default function App() {
 
-  const [visible, setVisible] = useState(true);
+  const [expression, setExpression] = useState('');
 
-  const Label = () => (
-    <Text style={styles.buttonLabel}>{visible ? "Hide" : "Show"}</Text>
-  );
-
+  function append(symbol: string): void {
+      setExpression(expression + symbol);
+  }
   
   return (
     <View style={styles.container}>
 
-      <Pressable onPress={() => setVisible(!visible)} style={styles.button}>
-        <Label />
-      </Pressable>
+      <ScrollView horizontal={true} style={styles.expression}>
+        <Text style={styles.expressionText}>{expression}</Text>
+      </ScrollView>
 
-      {visible && (
-          <Print name="Alicja Nawój" />
-      )}
+      <View style={styles.grid}>
+        
+        <View style={styles.row}>
+          
+          <Pressable onPress={() => append('7')} style={styles.button}>
+            <Text style={styles.buttonText}>7</Text>
+          </Pressable>
+          <Pressable onPress={() => append('8')} style={styles.button}>
+            <Text style={styles.buttonText}>8</Text>
+          </Pressable>
+          <Pressable onPress={() => append('9')} style={styles.button}>
+            <Text style={styles.buttonText}>9</Text>
+          </Pressable>
+          <Pressable onPress={() => append('/')} style={styles.button}>
+            <Text style={styles.buttonText}>/</Text>
+          </Pressable>
+
+        </View>
+
+        <View style={styles.row}>
+          
+          <Pressable onPress={() => append('7')} style={styles.button}>
+            <Text style={styles.buttonText}>7</Text>
+          </Pressable>
+          <Pressable onPress={() => append('8')} style={styles.button}>
+            <Text style={styles.buttonText}>8</Text>
+          </Pressable>
+          <Pressable onPress={() => append('9')} style={styles.button}>
+            <Text style={styles.buttonText}>9</Text>
+          </Pressable>
+          <Pressable onPress={() => append('/')} style={styles.button}>
+            <Text style={styles.buttonText}>/</Text>
+          </Pressable>
+
+        </View>
+      </View>
 
       <StatusBar style="auto" />
     </View>
@@ -44,27 +63,39 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    justifyContent: 'center',
+    margin: 20,
+  },
+  expression: {
+    height: 100,
+    flexGrow: 0,
+    flexDirection: 'row',
+    backgroundColor: '#f4f5f7',
+    borderRadius: 10,
+  },
+  expressionText: {
+    color: '#1a3a5c',
+    fontSize: 40,
+    padding: 20,
+  },
+  grid: {
+      flex: 1,
+  },
+  row: {
+    marginTop: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
     alignItems: 'center',
   },
   button: {
-      backgroundColor: '#006e73',
-      borderRadius: 10,
-      color: 'white',
-      padding: 20,
+    backgroundColor: '#eceff3',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 40,
+    borderRadius: 20,
+
   },
-  buttonLabel: {
-      color: 'white',
-  },
-  card: {
-      backgroundColor: '#f1f8f1',
-      borderColor: '#a2c6a4',
-      borderStyle: 'solid',
-      borderWidth: 2,
-      borderRadius: 10,
-      padding: 10,
-      height: 100,
-      justifyContent: 'center',
-      alignItems: 'center',
+  buttonText: {
+    color: '#1a3a5c',
+    fontSize: 30,
   }
 });
