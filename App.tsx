@@ -10,14 +10,18 @@ export default function App() {
   const [expression, setExpression] = useState('');
   const symbols: string[] = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='];
 
-  function append(symbol: string): void {
-      setExpression(expression + symbol);
+  function press(symbol: string): void {
+    switch (symbol) {
+      case 'AC': setExpression(''); break;
+      case '⌫': setExpression(expression.slice(0, -1)); break;
+      default: setExpression(expression + symbol);
+    }
   }
 
   const Button = ({ symbol }: { symbol: string }) => {
     return (
       <Pressable
-        onPress={() => append(symbol)}
+        onPress={() => press(symbol)}
         style={styles.button}>
 
           <Text style={styles.buttonText}>{symbol}</Text>
