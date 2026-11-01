@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
 
 type Keypad = {
     numCols: number,
@@ -98,15 +100,19 @@ export default function App() {
   }
   
   return (
-    <View style={styles.container}>
+    <SafeAreaProvider>
+      <SafeAreaView style={{flex: 1}} edges={['top', 'bottom', 'left', 'right']}>
+        <View style={styles.container}>
 
-      <ScrollView horizontal={true} style={styles.expression}>
-        <Text style={styles.expressionText}>{expression}</Text>
-      </ScrollView>
-        
-      <GridBuilder />
-        
-    </View>
+          <ScrollView horizontal={true} style={styles.expression}>
+            <Text style={styles.expressionText}>{expression}</Text>
+          </ScrollView>
+            
+          <GridBuilder />
+            
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
