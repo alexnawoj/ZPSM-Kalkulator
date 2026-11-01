@@ -51,7 +51,7 @@ export default function App() {
     return width > height;
   }
 
-  function buildKeypad(symbols, numCols, numButtons) {
+  function buildKeypad(symbols: string[], numCols: number, numButtons: number) {
     let index: number = 0;
     let rows = [];
 
