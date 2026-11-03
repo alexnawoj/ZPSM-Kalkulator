@@ -5,19 +5,19 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 type Keypad = {
     numCols: number,
-    numButtons: number,
+    numRows: number,
     keys: string[],
 };
 
 const basic: Keypad = {
   numCols: 4,
-  numButtons: 4,
+  numRows: 5,
   keys: ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='],
 };
 
 const extended: Keypad = {
   numCols: 2,
-  numButtons: 3, // why
+  numRows: 3,
   keys: ['(', ')', '^', '√', '1/x', 'π'],
 };
 
@@ -51,11 +51,11 @@ export default function App() {
     return width > height;
   }
 
-  function buildKeypad(symbols: string[], numCols: number, numButtons: number) {
+  function buildKeypad(symbols: string[], numCols: number, numRows: number) {
     let index: number = 0;
     let rows = [];
 
-    for (let i = 0; i < numButtons; i++) {
+    for (let i = 0; i < numRows; i++) {
       const buttons = [];
 
       for (let j = 0; j < numCols; j++) {
@@ -82,11 +82,11 @@ export default function App() {
        return (
           <View style={styles.landscape}>
             <View style={{ flex: 2 }}>
-              {buildKeypad(basic.keys, basic.numCols, basic.numButtons)}
+              {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
             </View>
             
             <View style={{ flex: 1 }}>
-              {buildKeypad(extended.keys, extended.numCols, extended.numButtons)}
+              {buildKeypad(extended.keys, extended.numCols, extended.numRows)}
             </View>
           </View>
       );
@@ -94,7 +94,7 @@ export default function App() {
 
     return (
       <View style={styles.grid}>
-         {buildKeypad(basic.keys, basic.numCols, basic.numButtons)}
+         {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
       </View>
     );
   }
