@@ -1,14 +1,30 @@
-import { Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+
+type Keypad = {
+    numCols: number,
+    numButtons: number,
+    keys: string[],
+};
+
+const basic: Keypad = {
+  numCols: 4,
+  numButtons: 4,
+  keys: ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='],
+};
+
+const extended: Keypad = {
+  numCols: 2,
+  numButtons: 3, // why
+  keys: ['(', ')', '^', '√', '1/x', 'π'],
+};
+
 
 export default function App() {
 
-  type SymbolProps = {
-    symbol: string;
-  }
-
   const [expression, setExpression] = useState('');
-  const symbols: string[] = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='];
 
   function press(symbol: string): void {
     switch (symbol) {
@@ -29,14 +45,20 @@ export default function App() {
     );
   };
 
-  const GridBuilder = () => {
+
+  function getOrientation(): boolean {
+    const { width, height } = useWindowDimensions();
+    return width > height;
+  }
+
+  function buildKeypad(symbols: string[], numCols: number, numButtons: number) {
     let index: number = 0;
     let rows = [];
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < numButtons; i++) {
       const buttons = [];
 
-      for (let j = 0; j < 4; j++) {
+      for (let j = 0; j < numCols; j++) {
           buttons.push(
               <Button key={j} symbol={symbols[index++]} />
           );
@@ -49,23 +71,48 @@ export default function App() {
       );
     }
 
+    return rows;
+  }
+
+  const GridBuilder = () => {
+    const isLandscape = getOrientation();
+
+    if (isLandscape) {
+
+       return (
+          <View style={styles.landscape}>
+            <View style={{ flex: 2 }}>
+              {buildKeypad(basic.keys, basic.numCols, basic.numButtons)}
+            </View>
+            
+            <View style={{ flex: 1 }}>
+              {buildKeypad(extended.keys, extended.numCols, extended.numButtons)}
+            </View>
+          </View>
+      );
+    }
+
     return (
       <View style={styles.grid}>
-        {rows}
+         {buildKeypad(basic.keys, basic.numCols, basic.numButtons)}
       </View>
     );
   }
   
   return (
-    <View style={styles.container}>
+    <SafeAreaProvider>
+      <SafeAreaView style={{flex: 1}} edges={['top', 'bottom', 'left', 'right']}>
+        <View style={styles.container}>
 
-      <ScrollView horizontal={true} style={styles.expression}>
-        <Text style={styles.expressionText}>{expression}</Text>
-      </ScrollView>
-        
-      <GridBuilder />
-        
-    </View>
+          <ScrollView horizontal={true} style={styles.expression}>
+            <Text style={styles.expressionText}>{expression}</Text>
+          </ScrollView>
+            
+          <GridBuilder />
+            
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -81,17 +128,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#f4f5f7',
     borderRadius: 10,
-    marginBottom: 10,
   },
   expressionText: {
     color: '#1a3a5c',
     fontSize: 40,
     padding: 20,
-    textAlign: 'right',
   },
   grid: {
     flex: 1,
     gap: 10,
+  },
+  landscape: {
+    flex: 1,
+    gap: 10,
+    flexDirection: 'row',
   },
   row: {
     flex: 1,
@@ -104,6 +154,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
+    marginTop: 10,
   },
   buttonText: {
     color: '#1a3a5c',
