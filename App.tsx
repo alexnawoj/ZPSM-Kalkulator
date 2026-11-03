@@ -12,7 +12,8 @@ SplashScreen.setOptions({ duration: 400, fade: true });
 export default function App() {
 
   const [expression, setExpression] = useState('');
-  const [isLandscape, setIsLandscape] = useState(getOrientation());
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
 
   function onPress(symbol: string): void {
     switch (symbol) {
@@ -22,35 +23,23 @@ export default function App() {
     }
   }
 
-  function getOrientation(): boolean {
-    const { width, height } = useWindowDimensions();
-    return width > height;
-  }
-
-  const GridBuilder = () => {
-    const isLandscape = getOrientation();
-
-    if (isLandscape) {
-
-       return (
-          <View style={styles.landscape}>
-            <View style={{ flex: 2 }}>
-              <Keypad keys={BASIC} onPress={onPress}/>
-            </View>
-            
-            <View style={{ flex: 1 }}>
-              <Keypad keys={EXTENDED} onPress={onPress}/>
-            </View>
-          </View>
-      );
-    }
-
+  const BasicKeypad = () => {
     return (
-      <View style={styles.grid}>
-         <Keypad keys={BASIC} onPress={onPress}/>
+      <View style={styles.basic}>
+          <Keypad keys={BASIC} onPress={onPress}/>
       </View>
-    );
+    )
   }
+
+  const ExtendedKeypad = () => {
+    return (
+      <View style={styles.basic}>
+          <Keypad keys={EXTENDED} onPress={onPress}/>
+      </View>
+    )
+  }
+
+  SplashScreen.hideAsync();
   
   return (
     <SafeAreaProvider>
@@ -61,20 +50,20 @@ export default function App() {
             <Text style={styles.expressionText}>{expression}</Text>
           </ScrollView>
 
+          { !isLandscape && (
+            <BasicKeypad />
+          )}
+
           { isLandscape && (
-
-            )
-
-          }
-            
-          <GridBuilder />
-            
+            <>
+              <BasicKeypad />
+              <ExtendedKeypad />
+            </>
+          )} 
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
   );
-
-    SplashScreen.hideAsync();
 }
 
 const styles = StyleSheet.create({
@@ -95,13 +84,8 @@ const styles = StyleSheet.create({
     fontSize: 40,
     padding: 20,
   },
-  grid: {
-    flex: 1,
+  basic: {
+    flex: 2,
     gap: 10,
-  },
-  landscape: {
-    flex: 1,
-    gap: 10,
-    flexDirection: 'row',
   },
 });
