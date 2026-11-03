@@ -1,4 +1,4 @@
-export type KeyRole = 'digit' | 'operator' | 'equals' | 'clear';
+export type KeyRole = 'digit' | 'operator' | 'equals' | 'clear' | 'extended';
 
 export type Key = {
   label: string;
@@ -26,14 +26,14 @@ export const BASIC: Key[][] = [
   [{ label: '0', role: 'digit' }],
   [{ label: '.', role: 'operator' }],
   [{ label: '⌫', role: 'clear' }],
-  [{ label: '=', role: 'equals' }],
+  [{ label: '=', role: 'equals', span: 2 }],
 ];
 
 export const EXTENDED: Key[][] = [
-  [{ label: '(', role: 'operator' }],
-  [{ label: ')', role: 'operator' }],
-  [{ label: '^', role: 'operator' }],
-  [{ label: '√', role: 'operator' }],
-  [{ label: '1/x', role: 'operator' }],
-  [{ label: 'π', role: 'operator' }],
+  [{ label: '(', role: 'extended' }],
+  [{ label: ')', role: 'extended' }],
+  [{ label: '^', role: 'extended' }],
+  [{ label: '√', role: 'extended' }],
+  [{ label: '1/x', role: 'extended' }],
+  [{ label: 'π', role: 'extended' }],
 ];

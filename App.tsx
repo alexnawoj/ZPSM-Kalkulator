@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import type { Key } from './src/keys.ts';
-import { BASIC, EXTENDED } from './src/keys.ts';
+import type { Key } from './src/keys';
+import { BASIC, EXTENDED } from './src/keys';
+import { CalculatorKey } from './src/components/CalculatorKey'
 
 
 type Keypad = {
@@ -25,24 +26,13 @@ export default function App() {
 
   const [expression, setExpression] = useState('');
 
-  function press(symbol: string): void {
+  function onPress(symbol: string): void {
     switch (symbol) {
       case 'AC': setExpression(''); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
       default: setExpression(expression + symbol);
     }
   }
-
-  const Button = ({ symbol }: { symbol: string }) => {
-    return (
-      <Pressable
-        onPress={() => press(symbol)}
-        style={styles.button}>
-
-          <Text style={styles.buttonText}>{symbol}</Text>
-      </Pressable>
-    );
-  };
 
 
   function getOrientation(): boolean {
@@ -58,8 +48,9 @@ export default function App() {
       const buttons = [];
 
       for (let j = 0; j < numCols; j++) {
+          const item = symbols[index++][0];
           buttons.push(
-              <Button key={j} symbol={symbols[index++][0].label} />
+              <CalculatorKey item={item} onPress={() => onPress(item.label)} />
           );
       }
 
@@ -146,17 +137,5 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 10,
-  },
-  button: {
-    flex: 1,
-    backgroundColor: '#eceff3',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    marginTop: 10,
-  },
-  buttonText: {
-    color: '#1a3a5c',
-    fontSize: 30,
   },
 });
