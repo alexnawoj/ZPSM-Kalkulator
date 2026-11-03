@@ -3,11 +3,16 @@ import { useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BASIC, EXTENDED } from './src/keys';
 import Keypad from './src/components/Keypad';
+import * as SplashScreen from 'expo-splash-screen';
+
+SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 400, fade: true });
 
 
 export default function App() {
 
   const [expression, setExpression] = useState('');
+  const [isLandscape, setIsLandscape] = useState(getOrientation());
 
   function onPress(symbol: string): void {
     switch (symbol) {
@@ -55,6 +60,12 @@ export default function App() {
           <ScrollView horizontal={true} style={styles.expression}>
             <Text style={styles.expressionText}>{expression}</Text>
           </ScrollView>
+
+          { isLandscape && (
+
+            )
+
+          }
             
           <GridBuilder />
             
@@ -62,6 +73,8 @@ export default function App() {
       </SafeAreaView>
     </SafeAreaProvider>
   );
+
+    SplashScreen.hideAsync();
 }
 
 const styles = StyleSheet.create({
