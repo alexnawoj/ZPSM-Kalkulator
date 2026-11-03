@@ -1,13 +1,59 @@
-import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { useState } from 'react';
 
 export default function App() {
 
-  const [expression, setExpression] = useState('');
+  type SymbolProps = {
+    symbol: string;
+  }
 
-  function append(symbol: string): void {
-      setExpression(expression + symbol);
+  const [expression, setExpression] = useState('');
+  const symbols: string[] = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='];
+
+  function press(symbol: string): void {
+    switch (symbol) {
+      case 'AC': setExpression(''); break;
+      case '⌫': setExpression(expression.slice(0, -1)); break;
+      default: setExpression(expression + symbol);
+    }
+  }
+
+  const Button = ({ symbol }: { symbol: string }) => {
+    return (
+      <Pressable
+        onPress={() => press(symbol)}
+        style={styles.button}>
+
+          <Text style={styles.buttonText}>{symbol}</Text>
+      </Pressable>
+    );
+  };
+
+  const GridBuilder = () => {
+    let index: number = 0;
+    let rows = [];
+
+    for (let i = 0; i < 5; i++) {
+      const buttons = [];
+
+      for (let j = 0; j < 4; j++) {
+          buttons.push(
+              <Button key={j} symbol={symbols[index++]} />
+          );
+      }
+
+      rows.push(
+        <View key={i} style={styles.row}>
+          {buttons}
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.grid}>
+        {rows}
+      </View>
+    );
   }
   
   return (
@@ -16,45 +62,9 @@ export default function App() {
       <ScrollView horizontal={true} style={styles.expression}>
         <Text style={styles.expressionText}>{expression}</Text>
       </ScrollView>
-
-      <View style={styles.grid}>
         
-        <View style={styles.row}>
-          
-          <Pressable onPress={() => append('7')} style={styles.button}>
-            <Text style={styles.buttonText}>7</Text>
-          </Pressable>
-          <Pressable onPress={() => append('8')} style={styles.button}>
-            <Text style={styles.buttonText}>8</Text>
-          </Pressable>
-          <Pressable onPress={() => append('9')} style={styles.button}>
-            <Text style={styles.buttonText}>9</Text>
-          </Pressable>
-          <Pressable onPress={() => append('/')} style={styles.button}>
-            <Text style={styles.buttonText}>/</Text>
-          </Pressable>
-
-        </View>
-
-        <View style={styles.row}>
-          
-          <Pressable onPress={() => append('7')} style={styles.button}>
-            <Text style={styles.buttonText}>7</Text>
-          </Pressable>
-          <Pressable onPress={() => append('8')} style={styles.button}>
-            <Text style={styles.buttonText}>8</Text>
-          </Pressable>
-          <Pressable onPress={() => append('9')} style={styles.button}>
-            <Text style={styles.buttonText}>9</Text>
-          </Pressable>
-          <Pressable onPress={() => append('/')} style={styles.button}>
-            <Text style={styles.buttonText}>/</Text>
-          </Pressable>
-
-        </View>
-      </View>
-
-      <StatusBar style="auto" />
+      <GridBuilder />
+        
     </View>
   );
 }
@@ -71,31 +81,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#f4f5f7',
     borderRadius: 10,
+    marginBottom: 10,
   },
   expressionText: {
     color: '#1a3a5c',
     fontSize: 40,
     padding: 20,
+    textAlign: 'right',
   },
   grid: {
-      flex: 1,
+    flex: 1,
+    gap: 10,
   },
   row: {
-    marginTop: 10,
+    flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    gap: 10,
   },
   button: {
+    flex: 1,
     backgroundColor: '#eceff3',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 40,
     borderRadius: 20,
-
   },
   buttonText: {
     color: '#1a3a5c',
     fontSize: 30,
-  }
+  },
 });
