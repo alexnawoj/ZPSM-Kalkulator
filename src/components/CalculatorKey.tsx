@@ -6,7 +6,7 @@ type CalculatorProps = {
   onPress: (label: string) => void;
 };
 
-export const CalculatorKey = ({ item, onPress }: CalculatorProps) => {
+export default function CalculatorKey({ item, onPress }: CalculatorProps) {
     return (
       <Pressable
         onPress={() => onPress(item.label)}

@@ -1,25 +1,8 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import type { Key } from './src/keys';
 import { BASIC, EXTENDED } from './src/keys';
-import { CalculatorKey } from './src/components/CalculatorKey'
-
-
-type Keypad = {
-    numCols: number,
-    numRows: number,
-};
-
-const basic: Keypad = {
-  numCols: 4,
-  numRows: 5,
-};
-
-const extended: Keypad = {
-  numCols: 2,
-  numRows: 3,
-};
+import Keypad from './src/components/Keypad';
 
 
 export default function App() {
@@ -34,34 +17,9 @@ export default function App() {
     }
   }
 
-
   function getOrientation(): boolean {
     const { width, height } = useWindowDimensions();
     return width > height;
-  }
-
-  function buildKeypad(symbols: Key[][], numCols: number, numRows: number) {
-    let index: number = 0;
-    let rows = [];
-
-    for (let i = 0; i < numRows; i++) {
-      const buttons = [];
-
-      for (let j = 0; j < numCols; j++) {
-          const item = symbols[index++][0];
-          buttons.push(
-              <CalculatorKey item={item} onPress={() => onPress(item.label)} />
-          );
-      }
-
-      rows.push(
-        <View key={i} style={styles.row}>
-          {buttons}
-        </View>
-      );
-    }
-
-    return rows;
   }
 
   const GridBuilder = () => {
@@ -72,11 +30,11 @@ export default function App() {
        return (
           <View style={styles.landscape}>
             <View style={{ flex: 2 }}>
-              {buildKeypad(BASIC, basic.numCols, basic.numRows)}
+              <Keypad keys={BASIC} onPress={onPress}/>
             </View>
             
             <View style={{ flex: 1 }}>
-              {buildKeypad(EXTENDED, extended.numCols, extended.numRows)}
+              <Keypad keys={EXTENDED} onPress={onPress}/>
             </View>
           </View>
       );
@@ -84,7 +42,7 @@ export default function App() {
 
     return (
       <View style={styles.grid}>
-         {buildKeypad(BASIC, basic.numCols, basic.numRows)}
+         <Keypad keys={BASIC} onPress={onPress}/>
       </View>
     );
   }
@@ -132,10 +90,5 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 10,
     flexDirection: 'row',
-  },
-  row: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 10,
   },
 });
