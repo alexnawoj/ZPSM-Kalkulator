@@ -1,24 +1,23 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import type { Key } from './src/keys.ts';
+import { BASIC, EXTENDED } from './src/keys.ts';
 
 
 type Keypad = {
     numCols: number,
     numRows: number,
-    keys: string[],
 };
 
 const basic: Keypad = {
   numCols: 4,
   numRows: 5,
-  keys: ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='],
 };
 
 const extended: Keypad = {
   numCols: 2,
   numRows: 3,
-  keys: ['(', ')', '^', '√', '1/x', 'π'],
 };
 
 
@@ -51,7 +50,7 @@ export default function App() {
     return width > height;
   }
 
-  function buildKeypad(symbols: string[], numCols: number, numRows: number) {
+  function buildKeypad(symbols: Key[][], numCols: number, numRows: number) {
     let index: number = 0;
     let rows = [];
 
@@ -60,7 +59,7 @@ export default function App() {
 
       for (let j = 0; j < numCols; j++) {
           buttons.push(
-              <Button key={j} symbol={symbols[index++]} />
+              <Button key={j} symbol={symbols[index++][0].label} />
           );
       }
 
@@ -82,11 +81,11 @@ export default function App() {
        return (
           <View style={styles.landscape}>
             <View style={{ flex: 2 }}>
-              {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
+              {buildKeypad(BASIC, basic.numCols, basic.numRows)}
             </View>
             
             <View style={{ flex: 1 }}>
-              {buildKeypad(extended.keys, extended.numCols, extended.numRows)}
+              {buildKeypad(EXTENDED, extended.numCols, extended.numRows)}
             </View>
           </View>
       );
@@ -94,7 +93,7 @@ export default function App() {
 
     return (
       <View style={styles.grid}>
-         {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
+         {buildKeypad(BASIC, basic.numCols, basic.numRows)}
       </View>
     );
   }
