@@ -16,19 +16,29 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.username00.calculator"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-splash-screen",
-      {
-        "image": "./assets/splash-icon.png",
-        "imageWidth": 200,
-        "backgroundColor": "#fff",
-        "dark": { "backgroundColor": "#101418" }
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#fff",
+          "dark": {
+            "backgroundColor": "#101418"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5cda365f-ba5e-4ea4-a35b-54a6269b32fa"
       }
-    ]
+    }
   }
 }

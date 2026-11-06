@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BASIC, EXTENDED } from './src/keys';
 import Keypad from './src/components/Keypad';
@@ -15,6 +15,10 @@ export default function App() {
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
 
+  useEffect(() => {
+      SplashScreen.hideAsync();
+  }, []);
+
   function onPress(symbol: string): void {
     switch (symbol) {
       case 'AC': setExpression(''); break;
@@ -25,21 +29,15 @@ export default function App() {
 
   const BasicKeypad = () => {
     return (
-      <View style={styles.basic}>
-          <Keypad keys={BASIC} onPress={onPress}/>
-      </View>
+      <Keypad keys={BASIC} onPress={onPress}/>
     )
   }
 
   const ExtendedKeypad = () => {
     return (
-      <View style={styles.basic}>
-          <Keypad keys={EXTENDED} onPress={onPress}/>
-      </View>
+      <Keypad keys={EXTENDED} onPress={onPress}/>
     )
   }
-
-  SplashScreen.hideAsync();
   
   return (
     <SafeAreaProvider>
@@ -50,15 +48,19 @@ export default function App() {
             <Text style={styles.expressionText}>{expression}</Text>
           </ScrollView>
 
-          { !isLandscape && (
+          { !landscape && (
             <BasicKeypad />
           )}
 
-          { isLandscape && (
-            <>
-              <BasicKeypad />
-              <ExtendedKeypad />
-            </>
+          { landscape && (
+            <View style={styles.basic}>
+              <View style={{ flex: 2 }}>
+                <BasicKeypad />
+              </View>
+              <View style={{ flex: 1}}>
+                <ExtendedKeypad />
+              </View>
+            </View>
           )} 
         </View>
       </SafeAreaView>
@@ -85,7 +87,8 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   basic: {
-    flex: 2,
+    flex: 1,
     gap: 10,
+    flexDirection: "row",
   },
 });
