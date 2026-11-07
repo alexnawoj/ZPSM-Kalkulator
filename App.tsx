@@ -23,11 +23,23 @@ export default function App() {
   function onPress(symbol: string): void {
     switch (symbol) {
       case 'AC': setExpression(''); break;
+      case '±': {
+        // TODO
+        break;
+      }
+      case '1/x': setExpression('1/' + expression); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
-      case '=': setExpression(evaluate(expression).toString()); break;
+      case '=': setExpression(+evaluate(expression).toFixed(3)); break;
       default: setExpression(expression + symbol);
     }
   }
+
+  // function findLast() {
+  //   while ()
+  //   for (let i = expression.length; i > 0; i--) {
+
+  //   } 
+  // }
 
   const BasicKeypad = () => {
     return (
