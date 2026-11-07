@@ -4,6 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BASIC, EXTENDED } from './src/keys';
 import Keypad from './src/components/Keypad';
 import * as SplashScreen from 'expo-splash-screen';
+import { evaluate } from './src/logic/evaluate';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 400, fade: true });
@@ -23,6 +24,7 @@ export default function App() {
     switch (symbol) {
       case 'AC': setExpression(''); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
+      case '=': setExpression(evaluate(expression)); break;
       default: setExpression(expression + symbol);
     }
   }
