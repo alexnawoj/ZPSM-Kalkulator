@@ -24,7 +24,7 @@ export default function App() {
     switch (symbol) {
       case 'AC': setExpression(''); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
-      case '=': setExpression(evaluate(expression)); break;
+      case '=': setExpression(evaluate(expression).toString()); break;
       default: setExpression(expression + symbol);
     }
   }
