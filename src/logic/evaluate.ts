@@ -1,8 +1,8 @@
 export class ExpressionError extends Error {}
 
-const PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 3, '^': 3, 'π': 2, '√': 3 };
+const PRECEDENCE: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 3, '^': 3, 'π': 2, '√': 3 };
 const RIGHT_ASSOCIATIVE = new Set(['^']);
-const SINGLE_OPERATORS = /[%π√]/
+const SINGLE_OPERATORS: RegExp = /[%π√]/
 
 export function evaluate(input: string): number {
 
@@ -20,12 +20,13 @@ export function evaluate(input: string): number {
   return evaluatePostfix(expression);
 }
 
-export function parse(input: string) {
+export function parse(input: string): string {
   return input.replace('×', '*').replace('÷', '/').replace('−', '-');
 }
 
-export function tokenize(expression: string): string {
-  const tokens = [];
+// turn expression into objects with roles, in order to get precedence
+export function tokenize(expression: string): { type: string, value: string}[] {
+  const tokens: { type: string, value: string }[] = [];
   let i: number = 0;
 
   while (i < expression.length) {
@@ -102,7 +103,7 @@ export function toPostfix(expression: string): string {
 }
 
 export function evaluatePostfix(postfix: string): number {
-  const stack = [];
+  const stack: number[] = [];
 
   for (const token of postfix.split(/\s+/).filter(Boolean)) {
     if (token in PRECEDENCE) {

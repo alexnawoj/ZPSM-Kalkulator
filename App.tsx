@@ -29,7 +29,7 @@ export default function App() {
       }
       case '1/x': setExpression('1/' + expression); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
-      case '=': setExpression(+evaluate(expression).toFixed(3)); break;
+      case '=': setExpression(evaluate(expression).toFixed(3)); break;
       default: setExpression(expression + symbol);
     }
   }
