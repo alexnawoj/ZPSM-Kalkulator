@@ -5,6 +5,7 @@ import { BASIC, EXTENDED } from './src/keys';
 import Keypad from './src/components/Keypad';
 import * as SplashScreen from 'expo-splash-screen';
 import { evaluate } from './src/logic/evaluate';
+const OPERATORS: RegExp = /[+×÷−]/;
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 400, fade: true });
@@ -23,23 +24,58 @@ export default function App() {
   function onPress(symbol: string): void {
     switch (symbol) {
       case 'AC': setExpression(''); break;
-      case '±': {
-        // TODO
-        break;
-      }
-      case '1/x': setExpression('1/' + expression); break;
+      case '±': setExpression(addBeforeNum('-')); break;
+      case '√': setExpression(addBeforeNum('√')); break;
+      case '1/x': setExpression(addBeforeNum('1/')); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
       case '=': setExpression(evaluate(expression).toFixed(3)); break;
       default: setExpression(expression + symbol);
     }
   }
 
-  // function findLast() {
-  //   while ()
-  //   for (let i = expression.length; i > 0; i--) {
+   function findLast(): number {
 
-  //   } 
-  // }
+    if(!expression.match(OPERATORS))
+      return -1;
+
+    let index: number = expression.length;
+
+      for (index; index > 0; index--) {
+        if(expression.charAt(index).match(OPERATORS)) {
+          break;
+        }
+     }
+
+     return index;
+  }
+
+  function removeSymbol(index: number, symbol: string) { return expression.substr(0, index + 1) + expression.substr(index + 2); }
+
+  function addSymbol(index: number, symbol: string) {
+    if(expression.substr(index + 1) === '0' && symbol === '-')
+      return expression;
+
+    // forbid negative zero
+    if(expression.substr(index + 1) === '0' && symbol === '-')
+      return expression;
+
+    if(symbol === '-')
+      return expression.substr(0, index + 1) + symbol + expression.substr(index + 1);
+    
+    return expression.substr(0, index + 1) + symbol + expression.substr(index + 1);
+  }
+
+
+  function addBeforeNum(symbol: string): string {
+    const index: number = findLast();
+
+    if(expression.charAt(index + 1) === symbol) {
+      return removeSymbol(index, symbol);
+    }
+
+    return addSymbol(index, symbol);
+  }
+
 
   const BasicKeypad = () => {
     return (

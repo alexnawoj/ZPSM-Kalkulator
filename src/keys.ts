@@ -23,7 +23,7 @@ export const BASIC: Key[][] = [
     { label: '4', role: 'digit' },
     { label: '5', role: 'digit' },
     { label: '6', role: 'digit' },
-    { label: '-', role: 'operator' }
+    { label: '−', role: 'operator' }
   ],
   [
     { label: '1', role: 'digit' },
