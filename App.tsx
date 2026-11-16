@@ -49,20 +49,28 @@ export default function App() {
      return index;
   }
 
-  function removeSymbol(index: number, symbol: string) { return expression.substr(0, index + 1) + expression.substr(index + 2); }
+  function removeSymbol(index: number, symbol: string) {
+  if (symbol === '-' && expression[index + 1] === '(') {
+    return expression.substr(0, index + 1) +
+      expression.substr(index + 3).replace(')', '');
+  }
+
+    return expression.substr(0, index + 1) + expression.substr(index + 2);
+  }
+  
 
   function addSymbol(index: number, symbol: string) {
-    if(expression.substr(index + 1) === '0' && symbol === '-')
+    if (expression.substr(index + 1) === '0' && symbol === '-') {
       return expression;
+    }
 
-    // forbid negative zero
-    if(expression.substr(index + 1) === '0' && symbol === '-')
-      return expression;
+    if (symbol === '-') {
+      return expression.substr(0, index + 1) +
+        '(-' + expression.substr(index + 1) + ')';
+    }
 
-    if(symbol === '-')
-      return expression.substr(0, index + 1) + symbol + expression.substr(index + 1);
-    
-    return expression.substr(0, index + 1) + symbol + expression.substr(index + 1);
+    return expression.substr(0, index + 1) +
+      symbol + expression.substr(index + 1);
   }
 
 

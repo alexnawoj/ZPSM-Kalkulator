@@ -1,6 +1,6 @@
 export class ExpressionError extends Error {}
 
-const PRECEDENCE: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 3, '^': 3, 'π': 2, '√': 3 };
+const PRECEDENCE: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, 'u-': 3, '%': 3, '^': 3, 'π': 2, '√': 3 };
 const RIGHT_ASSOCIATIVE = new Set(['^']);
 const SINGLE_OPERATORS: RegExp = /[%π√]/
 
@@ -21,7 +21,7 @@ export function evaluate(input: string): number {
 }
 
 export function parse(input: string): string {
-  return input.replace('×', '*').replace('÷', '/').replace('−', '-');
+  return input.replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-');
 }
 
 // turn expression into objects with roles, in order to get precedence
@@ -64,10 +64,12 @@ export function tokenize(expression: string): { type: string, value: string}[] {
 export function toPostfix(expression: string): string {
   const output = [];
   const stack = [];
+  let expectingOperand = true;
 
   for (const token of tokenize(expression)) {
     if (token.type === 'operand') {
       output.push(token.value);
+      expectingOperand = false;
 
     } else if (token.type === 'lparen') {
       stack.push(token.value);
@@ -77,19 +79,32 @@ export function toPostfix(expression: string): string {
         output.push(stack.pop());
       }
       if (!stack.length) throw new ExpressionError('Unbalanced brackets: missing "("');
-      stack.pop();                                  // discard the "("
+      stack.pop();                                                  // discard the "("
+      expectingOperand = false;                                  
 
     } else {
-      const op = token.value;
-      while (stack.length) {
-        const top = stack[stack.length - 1];
-        if (top === '(') break;
-        const higher = PRECEDENCE[top] > PRECEDENCE[op];
-        const equalLeft = PRECEDENCE[top] === PRECEDENCE[op] && !RIGHT_ASSOCIATIVE.has(op);
-        if (!higher && !equalLeft) break;
-        output.push(stack.pop());
-      }
-      stack.push(op);
+        let op = token.value;
+
+        if (op === '-' && expectingOperand) {
+            stack.push('u-');
+            continue;
+        } 
+
+        while (stack.length) {
+          const top = stack[stack.length - 1];
+          if (top === '(') break;
+
+          const higher = PRECEDENCE[top] > PRECEDENCE[op];
+          const equalLeft =
+            PRECEDENCE[top] === PRECEDENCE[op] &&
+            !RIGHT_ASSOCIATIVE.has(op);
+
+          if (!higher && !equalLeft) break;
+          output.push(stack.pop()!);
+        }
+
+        stack.push(op);
+        expectingOperand = true;
     }
   }
 
@@ -106,6 +121,18 @@ export function evaluatePostfix(postfix: string): number {
   const stack: number[] = [];
 
   for (const token of postfix.split(/\s+/).filter(Boolean)) {
+
+    if (token === 'u-') {
+      const a = stack.pop();
+
+      if (a === undefined) {
+        throw new SyntaxError('Malformed postfix expression');
+      }
+
+      stack.push(-a);
+      continue;
+    }
+
     if (token in PRECEDENCE) {
       const b = stack.pop();
       const a = stack.pop();
