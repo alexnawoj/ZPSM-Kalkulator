@@ -24,6 +24,21 @@ describe('operator validity', () => {
   test('division', () => {
     assert.equal(evaluate('6÷2'), 3);
   });
+  test('percent', () => {
+    assert.equal(evaluate('9%'), 0.09);
+  });
+  test('power', () => {
+    assert.equal(evaluate('2^2'), 4);
+  });
+  test('pi', () => {
+    assert.equal(evaluate('3π'), 9.42477796076938);
+  });
+  test('square', () => {
+    assert.equal(evaluate('√6'), 2.449489742783178);
+  });
+  test('square negation', () => {
+    assert.equal(evaluate('-√4'), 2);
+  });
 });
 
 describe('floating point numbers', () => {
@@ -43,18 +58,30 @@ describe('numbers with a sign', () => {
 
 describe('what has to fail', () => {
   test('division by zero is an error, not Infinity', () => {
-    assert.throws(() => evaluate('1÷0'), ExpressionError);
+    assert.deepStrictEqual(evaluate('1÷0'), { error: 'Division by zero' });
   });
   test('empty expression', () => {
-    assert.throws(() => evaluate(''), ExpressionError);
+    assert.deepStrictEqual(evaluate(''), { error: 'Empty expression' });
   });
   test('unfinished expression', () => {
-    assert.throws(() => evaluate('2+'), ExpressionError);
+    assert.deepStrictEqual(evaluate('2+'), { error: 'Invalid syntax' });
   });
   test('bracket not closed', () => {
-    assert.throws(() => evaluate('(2+2'), ExpressionError);
+    assert.deepStrictEqual(evaluate('(1÷0'), { error: 'Unbalanced brackets: missing \")\"' });
   });
   test('bracket closed but never opened', () => {
-    assert.throws(() => evaluate('2+2)'), ExpressionError);
+    assert.deepStrictEqual(evaluate('1÷0)'), { error: 'Unbalanced brackets: missing \"(\"' });
+  });
+  test('can\'t square negative number', () => {
+    assert.deepStrictEqual(evaluate('√-2'), { error: 'Cannot square negative' });
+  });
+  test('square with no number', () => {
+    assert.deepStrictEqual(evaluate('6-√'), { error: 'Invalid syntax' });
+  });
+  test('1/x with no number', () => {
+    assert.deepStrictEqual(evaluate('1/'), { error: 'Invalid syntax' });
+  });
+  test('single dot', () => {
+    assert.deepStrictEqual(evaluate('.'), { error: 'Invalid syntax' });
   });
 });

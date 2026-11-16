@@ -5,7 +5,7 @@ import { BASIC, EXTENDED } from './src/keys';
 import Keypad from './src/components/Keypad';
 import * as SplashScreen from 'expo-splash-screen';
 import { evaluate } from './src/logic/evaluate';
-const OPERATORS: RegExp = /[+×÷−]/;
+const OPERATORS: RegExp = /[+×÷−^]/;
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 400, fade: true });
@@ -28,7 +28,17 @@ export default function App() {
       case '√': setExpression(addBeforeNum('√')); break;
       case '1/x': setExpression(addBeforeNum('1/')); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
-      case '=': setExpression(evaluate(expression).toFixed(3)); break;
+      case '=': {
+          const result = evaluate(expression);
+
+          if (typeof result === 'number') {
+            setExpression(Number(result.toFixed(3)));
+          } else {
+            setExpression(result.error);
+          }
+
+          break;
+      }
       default: setExpression(expression + symbol);
     }
   }
@@ -57,20 +67,32 @@ export default function App() {
 
     return expression.substr(0, index + 1) + expression.substr(index + 2);
   }
-  
+
 
   function addSymbol(index: number, symbol: string) {
-    if (expression.substr(index + 1) === '0' && symbol === '-') {
-      return expression;
-    }
-
     if (symbol === '-') {
-      return expression.substr(0, index + 1) +
-        '(-' + expression.substr(index + 1) + ')';
+      if (expression[index + 1] === '(' && expression[index + 2] === '-') {
+        const closingIndex = expression.indexOf(')', index + 3);
+
+        if (closingIndex !== -1) {
+          return expression.substring(0, index + 1) +
+            expression.substring(index + 3, closingIndex) +
+            expression.substring(closingIndex + 1);
+        }
+      }
+
+      const next = expression[index + 1];
+
+      if (!next || !/[0-9.]/.test(next) || next === '0') {
+        return expression;
+      }
+
+      return expression.substring(0, index + 1) +
+        '(-' + expression.substring(index + 1) + ')';
     }
 
-    return expression.substr(0, index + 1) +
-      symbol + expression.substr(index + 1);
+    return expression.substring(0, index + 1) +
+      symbol + expression.substring(index + 1);
   }
 
 

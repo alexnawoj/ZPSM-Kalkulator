@@ -1,23 +1,38 @@
-export class ExpressionError extends Error {}
+export class ExpressionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ExpressionError';
+  }
+}
 
 const PRECEDENCE: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, 'u-': 3, '%': 3, '^': 3, 'π': 2, '√': 3 };
 const RIGHT_ASSOCIATIVE = new Set(['^']);
 const SINGLE_OPERATORS: RegExp = /[%π√]/
+const DOUBLE_OPERATORS: RegExp = /[+\-*\/÷^]/
 
-export function evaluate(input: string): number {
+export function evaluate(input: string): number | { error: string } {
+  try {
 
-  if(input.length < 1) throw new ExpressionError('Expression is empty');
-  if(input.charAt(input.length - 1).match(/[+\-*\/]/)) throw new ExpressionError('Unfinished expression');
+      if (input.length < 1) throw new ExpressionError('Empty expression');
 
-  let expression: string = '';
+      // catch expression ending with operator
+      if (input.charAt(input.length - 1).match(/[+\-*\/÷^√]/)) throw new ExpressionError('Invalid syntax');
 
-  // parse cosmetic symbols into valid operations
-  expression = parse(input);
+      // catch wild dot
+      if (input.match(new RegExp(`(^|[${DOUBLE_OPERATORS}])\\.(?!\\d)|\\.$`))) throw new ExpressionError('Invalid syntax');
 
-  // actual conversion
-  expression = toPostfix(expression);
+      let expression = parse(input);
 
-  return evaluatePostfix(expression);
+      expression = toPostfix(expression);
+
+      return evaluatePostfix(expression);
+
+  } catch (e) {
+      if (e instanceof Error)
+        return { error: e.message }
+
+      return { error: 'Unknown error' };
+  }
 }
 
 export function parse(input: string): string {
@@ -139,17 +154,21 @@ export function evaluatePostfix(postfix: string): number {
 
       // things that always have a == undefined
       if (token.match(SINGLE_OPERATORS)) {
-        if (b === undefined) throw new SyntaxError('Malformed postfix expression');
+        if (b === undefined) throw new ExpressionError('Invalid syntax');
         
         switch (token) {
           case '%': stack.push(b / 100); break;
           case 'π': stack.push(b * Math.PI); break;
-          case '√': stack.push(Math.sqrt(b)); break;
+          case '√': {
+            if (b < 0) throw new ExpressionError('Cannot square negative');
+            stack.push(Math.sqrt(b)); break;
+          }
         }
+
         return stack[0]
       }
 
-      if (a === undefined || b === undefined) throw new SyntaxError('Malformed postfix expression');
+      if (a === undefined || b === undefined) throw new ExpressionError('Invalid syntax');
       switch (token) {
         case '+': stack.push(a + b); break;
         case '-': stack.push(a - b); break;
@@ -166,6 +185,6 @@ export function evaluatePostfix(postfix: string): number {
     }
   }
 
-  if (stack.length !== 1) throw new SyntaxError('Malformed postfix expression');
+  if (stack.length !== 1) throw new ExpressionError('Invalid syntax');
   return stack[0];
 }
