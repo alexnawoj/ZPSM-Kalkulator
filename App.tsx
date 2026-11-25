@@ -1,102 +1,122 @@
 import { Pressable, StyleSheet, Text, View, ScrollView, useWindowDimensions } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { BASIC, EXTENDED } from './src/keys';
+import Keypad from './src/components/Keypad';
+import * as SplashScreen from 'expo-splash-screen';
+import { evaluate } from './src/logic/evaluate';
+const OPERATORS: RegExp = /[+×÷−^]/;
 
-
-type Keypad = {
-    numCols: number,
-    numRows: number,
-    keys: string[],
-};
-
-const basic: Keypad = {
-  numCols: 4,
-  numRows: 5,
-  keys: ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='],
-};
-
-const extended: Keypad = {
-  numCols: 2,
-  numRows: 3,
-  keys: ['(', ')', '^', '√', '1/x', 'π'],
-};
+SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 400, fade: true });
 
 
 export default function App() {
 
   const [expression, setExpression] = useState('');
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
 
-  function press(symbol: string): void {
+  useEffect(() => {
+      SplashScreen.hideAsync();
+  }, []);
+
+  function onPress(symbol: string): void {
     switch (symbol) {
       case 'AC': setExpression(''); break;
+      case '±': setExpression(addBeforeNum('-')); break;
+      case '√': setExpression(addBeforeNum('√')); break;
+      case '1/x': setExpression(addBeforeNum('1/')); break;
       case '⌫': setExpression(expression.slice(0, -1)); break;
+      case '=': {
+          const result = evaluate(expression);
+
+          if (typeof result === 'number') {
+            setExpression(Number(result.toFixed(3)));
+          } else {
+            setExpression(result.error);
+          }
+
+          break;
+      }
       default: setExpression(expression + symbol);
     }
   }
 
-  const Button = ({ symbol }: { symbol: string }) => {
-    return (
-      <Pressable
-        onPress={() => press(symbol)}
-        style={styles.button}>
+   function findLast(): number {
 
-          <Text style={styles.buttonText}>{symbol}</Text>
-      </Pressable>
-    );
-  };
+    if(!expression.match(OPERATORS))
+      return -1;
 
+    let index: number = expression.length;
 
-  function getOrientation(): boolean {
-    const { width, height } = useWindowDimensions();
-    return width > height;
+      for (index; index > 0; index--) {
+        if(expression.charAt(index).match(OPERATORS)) {
+          break;
+        }
+     }
+
+     return index;
   }
 
-  function buildKeypad(symbols: string[], numCols: number, numRows: number) {
-    let index: number = 0;
-    let rows = [];
+  function removeSymbol(index: number, symbol: string) {
+  if (symbol === '-' && expression[index + 1] === '(') {
+    return expression.substr(0, index + 1) +
+      expression.substr(index + 3).replace(')', '');
+  }
 
-    for (let i = 0; i < numRows; i++) {
-      const buttons = [];
+    return expression.substr(0, index + 1) + expression.substr(index + 2);
+  }
 
-      for (let j = 0; j < numCols; j++) {
-          buttons.push(
-              <Button key={j} symbol={symbols[index++]} />
-          );
+
+  function addSymbol(index: number, symbol: string) {
+    if (symbol === '-') {
+      if (expression[index + 1] === '(' && expression[index + 2] === '-') {
+        const closingIndex = expression.indexOf(')', index + 3);
+
+        if (closingIndex !== -1) {
+          return expression.substring(0, index + 1) +
+            expression.substring(index + 3, closingIndex) +
+            expression.substring(closingIndex + 1);
+        }
       }
 
-      rows.push(
-        <View key={i} style={styles.row}>
-          {buttons}
-        </View>
-      );
+      const next = expression[index + 1];
+
+      if (!next || !/[0-9.]/.test(next) || next === '0') {
+        return expression;
+      }
+
+      return expression.substring(0, index + 1) +
+        '(-' + expression.substring(index + 1) + ')';
     }
 
-    return rows;
+    return expression.substring(0, index + 1) +
+      symbol + expression.substring(index + 1);
   }
 
-  const GridBuilder = () => {
-    const isLandscape = getOrientation();
 
-    if (isLandscape) {
+  function addBeforeNum(symbol: string): string {
+    const index: number = findLast();
 
-       return (
-          <View style={styles.landscape}>
-            <View style={{ flex: 2 }}>
-              {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
-            </View>
-            
-            <View style={{ flex: 1 }}>
-              {buildKeypad(extended.keys, extended.numCols, extended.numRows)}
-            </View>
-          </View>
-      );
+    if(expression.charAt(index + 1) === symbol) {
+      return removeSymbol(index, symbol);
     }
 
+    return addSymbol(index, symbol);
+  }
+
+
+  const BasicKeypad = () => {
     return (
-      <View style={styles.grid}>
-         {buildKeypad(basic.keys, basic.numCols, basic.numRows)}
-      </View>
-    );
+      <Keypad keys={BASIC} onPress={onPress}/>
+    )
+  }
+
+  const ExtendedKeypad = () => {
+    return (
+      <Keypad keys={EXTENDED} onPress={onPress}/>
+    )
   }
   
   return (
@@ -107,9 +127,21 @@ export default function App() {
           <ScrollView horizontal={true} style={styles.expression}>
             <Text style={styles.expressionText}>{expression}</Text>
           </ScrollView>
-            
-          <GridBuilder />
-            
+
+          { !landscape && (
+            <BasicKeypad />
+          )}
+
+          { landscape && (
+            <View style={styles.basic}>
+              <View style={{ flex: 2 }}>
+                <BasicKeypad />
+              </View>
+              <View style={{ flex: 1}}>
+                <ExtendedKeypad />
+              </View>
+            </View>
+          )} 
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -134,30 +166,9 @@ const styles = StyleSheet.create({
     fontSize: 40,
     padding: 20,
   },
-  grid: {
+  basic: {
     flex: 1,
     gap: 10,
-  },
-  landscape: {
-    flex: 1,
-    gap: 10,
-    flexDirection: 'row',
-  },
-  row: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 10,
-  },
-  button: {
-    flex: 1,
-    backgroundColor: '#eceff3',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    marginTop: 10,
-  },
-  buttonText: {
-    color: '#1a3a5c',
-    fontSize: 30,
+    flexDirection: "row",
   },
 });
