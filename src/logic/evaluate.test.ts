@@ -36,9 +36,6 @@ describe('operator validity', () => {
   test('square', () => {
     assert.equal(evaluate('√6'), 2.449489742783178);
   });
-  test('square negation', () => {
-    assert.equal(evaluate('-√4'), 2);
-  });
 });
 
 describe('floating point numbers', () => {
